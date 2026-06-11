@@ -1,0 +1,17 @@
+# Dependencias
+backend/node_modules/
+frontend/node_modules/
+
+# Variables de entorno y credenciales
+backend/.env
+frontend/.env
+.env
+
+# Archivos de compilación o producción
+frontend/dist/
+frontend/build/
+
+# Logs y sistemas
+npm-debug.log*
+.DS_Store
+
