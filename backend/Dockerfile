@@ -12,7 +12,7 @@ RUN npm install
 COPY . .
 
 # 5. Puerto expuesto
-EXPOSE 3000
+EXPOSE 4000
 
 # 6. Comando de inicio
 CMD ["npm", "start"]
