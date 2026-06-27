@@ -12,3 +12,110 @@ datasource db {
   provider = "postgresql"
   URL = env("DATABASE_URL")
 }
+
+// Modelo de usuario
+model User {
+  id  String  @id @default(cuid())
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+
+  // Relaciones
+  tasks Task[]
+}
+
+// Modelo de tareas
+model Task {
+  id String @id @default(cuid())
+  title String
+  description String?
+  status TaskStatus @default(TODO)
+  priority Priority @default(MEDIUM)
+  dueDate DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  completedAt DateTime?
+  
+  // Flags y datos de IA
+  aiGenerated bool @default(false)
+  aiSummary bool @default(false)
+
+  // Relacion con usuario
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  // Relaciones inversas
+  subTasks SubTask[]
+  tags Tag[]
+}
+
+// Modelo de subtarea
+model SubTask {
+  id String @id @default(cuid())
+  title String
+  isCompleted Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default
+
+  // Relacion con la Tarea PAdre
+  taskId String
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+// Modelo de etiqueta
+model Tag {
+  id String @id @default(cuid())
+  name String @unique
+  color String? // Codigo HEX opcional
+  createdAt DateTime @default(now())
+
+  // Relacion muchos a muchos con tareas
+  tasks Task[]
+}
+
+// 5. REGISTRO DE LOGINS (LOGINLOG)
+model LoginLog {
+  id        String   @id @default(uuid())
+  ip        String?
+  userAgent String?  // Navegador/dispositivo desde el que se conectó
+  success   Boolean  // True si inició sesión correctamente, False si falló
+  createdAt DateTime @default(now())
+
+  // Relación con el Usuario
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 6. REGISTRO DE AUDITORÍA (AUDITLOG)
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String   // Ej: "CREATE_TASK", "DELETE_TASK", "UPDATE_STATUS"
+  entity    String   // La tabla afectada, ej: "Task", "User"
+  entityId  String   // El ID específico del registro modificado
+  oldData   Json?    // Estado anterior del registro (útil para guardar cambios)
+  newData   Json?    // Estado nuevo del registro
+  createdAt DateTime @default(now())
+
+  // Quién realizó la acción
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// ENUMS (Tipos de datos predefinidos)
+// ==========================================
+
+enum Status {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
