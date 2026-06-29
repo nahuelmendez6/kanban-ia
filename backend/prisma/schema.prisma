@@ -1,84 +1,84 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js" // Corregido
   output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  URL = env("DATABASE_URL")
+  url      = env("DATABASE_URL") // Corregido 'url' en minúsculas
 }
 
 // Modelo de usuario
 model User {
-  id  String  @id @default(cuid())
-  email String @unique
-  password String
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
   createdAt DateTime @default(now())
 
-  // Relaciones
-  tasks Task[]
+  // Relaciones (Añadidas las relaciones inversas que faltaban)
+  tasks     Task[]
+  loginLogs LoginLog[]
+  auditLogs AuditLog[]
 }
 
 // Modelo de tareas
 model Task {
-  id String @id @default(cuid())
-  title String
+  id          String     @id @default(cuid())
+  title       String
   description String?
-  status TaskStatus @default(TODO)
-  priority Priority @default(MEDIUM)
-  dueDate DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  status      Status     @default(TODO) // Corregido para que coincida con el enum 'Status'
+  priority    Priority   @default(MEDIUM)
+  dueDate     DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt // Cambiado a @updatedAt para que maneje el cambio automático
   completedAt DateTime?
   
   // Flags y datos de IA
-  aiGenerated bool @default(false)
-  aiSummary bool @default(false)
+  aiGenerated Boolean    @default(false) // Corregido 'bool' -> 'Boolean'
+  aiSummary   String?                    // Corregido 'Boolean' -> 'String?' para almacenar el texto del resumen
 
   // Relacion con usuario
-  userId String
-  user User @relation(fields: [userId], references: [id])
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relaciones inversas
-  subTasks SubTask[]
-  tags Tag[]
+  subTasks    SubTask[]
+  tags        Tag[]
 }
 
 // Modelo de subtarea
 model SubTask {
-  id String @id @default(cuid())
-  title String
-  isCompleted Boolean @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default
+  id          String   @id @default(cuid())
+  title       String
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt // Corregido el @default vacío
 
-  // Relacion con la Tarea PAdre
-  taskId String
-  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  // Relacion con la Tarea Padre
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
 }
 
 // Modelo de etiqueta
 model Tag {
-  id String @id @default(cuid())
-  name String @unique
-  color String? // Codigo HEX opcional
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String?  // Codigo HEX opcional
   createdAt DateTime @default(now())
 
   // Relacion muchos a muchos con tareas
-  tasks Task[]
+  tasks     Task[]
 }
 
 // 5. REGISTRO DE LOGINS (LOGINLOG)
 model LoginLog {
-  id        String   @id @default(uuid())
+  id        String   @id @default(cuid()) // Cambiado a cuid() para mantener consistencia con el resto
   ip        String?
-  userAgent String?  // Navegador/dispositivo desde el que se conectó
-  success   Boolean  // True si inició sesión correctamente, False si falló
+  userAgent String?  
+  success   Boolean  
   createdAt DateTime @default(now())
 
   // Relación con el Usuario
@@ -88,12 +88,12 @@ model LoginLog {
 
 // 6. REGISTRO DE AUDITORÍA (AUDITLOG)
 model AuditLog {
-  id        String   @id @default(uuid())
-  action    String   // Ej: "CREATE_TASK", "DELETE_TASK", "UPDATE_STATUS"
-  entity    String   // La tabla afectada, ej: "Task", "User"
-  entityId  String   // El ID específico del registro modificado
-  oldData   Json?    // Estado anterior del registro (útil para guardar cambios)
-  newData   Json?    // Estado nuevo del registro
+  id        String   @id @default(cuid()) // Cambiado a cuid() para mantener consistencia
+  action    String   
+  entity    String   
+  entityId  String   
+  oldData   Json?    
+  newData   Json?    
   createdAt DateTime @default(now())
 
   // Quién realizó la acción
@@ -102,7 +102,7 @@ model AuditLog {
 }
 
 // ==========================================
-// ENUMS (Tipos de datos predefinidos)
+// ENUMS
 // ==========================================
 
 enum Status {
