@@ -58,7 +58,7 @@ export const login = async (email, password, meta = {}) => {
             throw new Error('Invalid credentials')
         }
 
-        await sessionRepository.recordLoginLog({ip, userAgent, success: false, userId: user.id });
+        await sessionRepository.recordLoginLog({ip, userAgent, success: true, userId: user.id });
 
         // 5. Generación de JWT firmado con jwt.sign(...)
         // payload del usuario para el JWT
@@ -70,12 +70,12 @@ export const login = async (email, password, meta = {}) => {
         const token = jwt.sign(
             {...userPayload},
             process.env.JWT_SECRET,
-            {expiresIn: process.env.JWT_EXPIRES_IN || '1h'}
+            {expiresIn: process.env.JWT_EXPIRES_IN || '24h'}
         )
 
         return { user: userPayload, token};
 
     } catch (error) {
-
+        throw error;
     }
 }
