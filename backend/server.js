@@ -11,6 +11,14 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 
+
+
+// Importacion de rutas
+import authRoutes from './routes/auth.routes.js';
+
+
+
+
 // Instancia de express
 // la variable app representa a la api
 const app = express();
@@ -41,6 +49,11 @@ app.get('/', (req, res) => {
         status: 'API running'
     });
 });
+
+
+// Definicion de rutas
+app.use('/auth', authRoutes);
+
 
 // aca deberia poner un endpont que funcione para testear la DB
 
