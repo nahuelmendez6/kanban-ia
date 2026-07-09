@@ -11,6 +11,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 
+import errorHandler from './middleware/error.middleware.js';
 
 
 // Importacion de rutas
@@ -52,6 +53,9 @@ app.get('/', (req, res) => {
 // Definicion de rutas
 app.use('/auth', authRoutes);
 
+
+// middleware de manejo de errores
+app.use(errorHandler);
 
 // aca deberia poner un endpont que funcione para testear la DB
 
