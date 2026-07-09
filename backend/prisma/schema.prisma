@@ -81,8 +81,8 @@ model LoginLog {
   createdAt DateTime @default(now())
 
   // Relación con el Usuario
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // 6. REGISTRO DE AUDITORÍA (AUDITLOG)

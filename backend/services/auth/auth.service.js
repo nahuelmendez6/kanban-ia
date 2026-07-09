@@ -5,30 +5,12 @@
 
 // Importacion de las funciones de repo
 import * as userRepository from '../repositories/user.repository.js';
+import * as sessionRepository from '../repoitories/session.repository.js';
 import bcrypt from 'bcrypt';
 
-export const findUserById = async (id) => {
-    // usamos el metodo findById del repositorio y guardamos
-    // el resultado en una variable
-    const user = await userRepository.findById(id);
-    if (!user) {
-        throw new Error('User not found');
-    }
+import jwt from 'jsonwebtoken';
 
-    return user;
-}
-
-export const findUserByEmail = async (email) => {
-
-    const user = await userRepository.findByEmail(email);
-    if (!user) {
-        throw new Error('User not found');
-    }
-
-    return user;    
-}
-
-export const createUser = async (data) => {
+export const registerUser = async (data) => {
     try {
         // desesctructurar objeto data
         // sacamos email y password para validar
@@ -52,6 +34,47 @@ export const createUser = async (data) => {
         const user = await userRepository.create(userData);
 
         return user;
+    } catch (error) {
+
+    }
+}
+
+export const login = async (email, password, meta = {}) => {
+
+    // Desectructuramos metadata
+    const { ip, userAgent } = meta;
+
+    try {
+        // 1. Extracción de credenciales
+        const user = await userRepository.findByEmail(email);
+        // 2. Si no existe retornamos error
+        if (!user) {
+            await sessionRepository.recordLoginLog({ip, userAgent, success: false, userId: null });
+            throw new Error('Invalid credentials')
+        }
+        // 3. Si el usuario existe comparmos la contraseña enviada con la contraseña guardada
+        if (!await bcrypt.compare(password, user.password)) {
+            await sessionRepository.recordLoginLog({ip, userAgent, success: false, userId: user.id });
+            throw new Error('Invalid credentials')
+        }
+
+        await sessionRepository.recordLoginLog({ip, userAgent, success: false, userId: user.id });
+
+        // 5. Generación de JWT firmado con jwt.sign(...)
+        // payload del usuario para el JWT
+        const userPayload = {
+            id_user: user.id,
+            email: user.email
+        }
+
+        const token = jwt.sign(
+            {...userPayload},
+            process.env.JWT_SECRET,
+            {expiresIn: process.env.JWT_EXPIRES_IN || '1h'}
+        )
+
+        return { user: userPayload, token};
+
     } catch (error) {
 
     }
