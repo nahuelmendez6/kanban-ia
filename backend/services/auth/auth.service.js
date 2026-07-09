@@ -18,7 +18,7 @@ export const registerUser = async (data) => {
         const { email, password, ...profileData } = data;
         const existingUser = await userRepository.findByEmail(email);
         if (existingUser) {
-            throw new Error('Email already in use');
+            throw new Error('Email already in use', 409);
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -55,7 +55,7 @@ export const login = async (email, password, meta = {}) => {
         // 3. Si el usuario existe comparmos la contraseña enviada con la contraseña guardada
         if (!await bcrypt.compare(password, user.password)) {
             await sessionRepository.recordLoginLog({ip, userAgent, success: false, userId: user.id });
-            throw new Error('Invalid credentials')
+            throw new Error('Invalid credentials', 401)
         }
 
         await sessionRepository.recordLoginLog({ip, userAgent, success: true, userId: user.id });

@@ -17,8 +17,6 @@ import { PrismaClient } from '@prisma/client';
 import authRoutes from './routes/auth.routes.js';
 
 
-
-
 // Instancia de express
 // la variable app representa a la api
 const app = express();
