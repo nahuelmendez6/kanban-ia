@@ -4,8 +4,8 @@
  */
 
 // Importacion de las funciones de repo
-import * as userRepository from '../repositories/user.repository.js';
-import * as sessionRepository from '../repoitories/session.repository.js';
+import * as userRepository from '../../repositories/user.repository.js';
+import * as sessionRepository from '../../repositories/session.repository.js';
 import bcrypt from 'bcrypt';
 
 import jwt from 'jsonwebtoken';

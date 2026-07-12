@@ -11,7 +11,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 
-import errorHandler from './middleware/error.middleware.js';
+import {errorHandler} from './middleware/error.middleware.js';
 
 
 // Importacion de rutas
