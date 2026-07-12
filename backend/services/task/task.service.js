@@ -1,0 +1,29 @@
+import * as taskRepository from '../../repositories/task.repository.js';
+
+export const createTask = async (data) => {
+    const newTask = await taskRepository.createTask(data);
+    return newTask;
+}
+
+export const updateTask = async (userId,id, data) => {
+    const userTask = await taskRepository.findByIdAndUserId(userId, id);
+    if (!userTask) {
+        throw new Error("Task not found or unauthorized"); 
+    }
+
+    // limpieza de datos antes de edicion
+    const { title, description, status, priority, dueDate } = data;
+
+    // construccion del payload que se envia para editar
+    const newData = {
+        title,
+        description,
+        status,
+        priority,
+        dueDate,
+    }
+
+    // llamada al servicio de edicion con el nuevo payload
+    const updatedTask = await taskRepository.updateTask(userId, id, newData);
+    return updatedTask;
+}

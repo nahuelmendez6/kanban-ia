@@ -8,7 +8,7 @@ export const createTask = async (data) => {
 }
 
 // edicion de task
-export const updateTask = async (id, task) => {
+export const updateTask = async (userId, id, data) => {
     return await prisma.task.update({
         where: {
             id: id
