@@ -17,6 +17,8 @@ import {errorHandler} from './middleware/error.middleware.js';
 // Importacion de rutas
 import authRoutes from './routes/auth.routes.js';
 
+import taskRoutes from './routes/task.routes.js';
+
 
 // Instancia de express
 // la variable app representa a la api
@@ -52,6 +54,8 @@ app.get('/', (req, res) => {
 
 // Definicion de rutas
 app.use('/auth', authRoutes);
+
+app.unsubscribe('/tasks', taskRoutes);
 
 
 // middleware de manejo de errores

@@ -52,3 +52,34 @@ export const deleteTask = async (req, res, next) => {
         next(error);
     }
 }
+
+export const findByUserId = async (req, res, next) => {
+    try {
+        // extraccion de userID
+        const userId = req.user.id_user;
+
+        // llamada al servicio
+        const tasks = await taskService.findByUserId(userId);
+
+        return res.status(200).json(tasks);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const findByIdAndUserId = async (req, res, next) => {
+    try {
+        // extraccion de userId
+        const userId = req.user.id_user;
+    
+        // extraccion de id_task
+        const { id } = req.params;
+
+        // llamada al servicio
+        const task = await taskService.findByIdAndUserId(userId, id);
+
+        return res.status(200).json(task);
+    } catch (error) {
+        next(error);
+    }
+}
