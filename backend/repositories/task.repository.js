@@ -2,27 +2,84 @@ import { prisma } from '../config/prisma.js';
 
 // creacion de task
 export const createTask = async (data) => {
+    
+    // Desectructuramos para separar las relaciones de los campos escalares
+    const { tags, subTaks, ...taskFields} = data;
+
+    // Preparamos el payload base
+    const createPayload = {...taskFields};
+
+    // Si vienen etiquetas, aplicamos connectOrCreate
+    if (tags && Array.isArray(tags) && tags.length > 0) {
+        createPayload.tags = {
+            connectOrCreate: tags.map(tagName => {
+                const cleanName = tagName.trim().toLowerCase();
+                return {
+                    where: { name: cleanName },
+                    create: { name: cleanName}
+                };
+            })
+        }
+    }
+
+    // Si vienen subtareas, las creamos anidadas
+    if (subtasks && Array.isArray(subTasks) && subTasks.length > 0) {
+        createPayload.subTaks = {
+            create: subTasks.map(title => ({ title }))
+        }
+    }
+    
+    // Guardamos en prisma e incluimos las relaciones en el retorno
     return await prisma.task.create({
-        data: data,
+        data: createPayload,
+        include: {
+            tags: true,
+            subtasks: true,
+        },
     });
 }
 
 // edicion de task
 export const updateTask = async (userId, id, data) => {
+    
+    const { tags, subTasks, ...taskFields } = data;
+
+    const updatePayload = { ...taskFields };
+
+    // Manejo de actualizacion de etiquetas (reemplazo completo)
+    if (tags && Array.isArray(tags)) {
+        updatePayload.tags = {
+            set: [], //  Limpia las conexiones anteriores de esta tarea
+            connectOrCreate: tags.map(tagName => { // Conecta o crea las nuevas
+                const cleanName = tagName.trim().toLowerCase();
+                return {
+                    where: { name: cleanName },
+                    create: { name: cleanName }
+                };
+            })
+        };
+    }
+    
     return await prisma.task.update({
         where: {
-            id: id
+            id: id,
+            userId: userId
         },
-        data: data
-    })
-}
+        data: updatePayload,
+        include: {
+            tags: true,
+            subtasks: true,
+        }
+    });
+};
 
 // buscar task por id
 export const findByIdAndUserId = async (id, userId) => {
     return await prisma.task.findFirst({
         where: {
             id: id,
-            userId: userId
+            userId: userId,
+            isDeleted: false
         }
     });
 }
@@ -31,7 +88,8 @@ export const findByIdAndUserId = async (id, userId) => {
 export const findByUserId = async (userId) => {
     return await prisma.task.findMany({
         where: {
-            userId: userId
+            userId: userId,
+            isDeleted: false
         }
     });
 }

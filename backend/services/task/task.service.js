@@ -15,7 +15,7 @@ export const updateTask = async (userId,id, data) => {
     const { title, description, status, priority, dueDate } = data;
 
     // construccion del payload que se envia para editar
-    const newData = {
+    const updatePayload = {
         title,
         description,
         status,
@@ -24,6 +24,23 @@ export const updateTask = async (userId,id, data) => {
     }
 
     // llamada al servicio de edicion con el nuevo payload
-    const updatedTask = await taskRepository.updateTask(userId, id, newData);
+    const updatedTask = await taskRepository.updateTask(userId, id, updatePayload);
     return updatedTask;
+}
+
+export const deleteTask = async (userId, id) => {
+    const userTask = await taskRepository.findByIdAndUserId(userId, id);
+    if (!userTask) {
+        throw new Error("Task not found or unauthorized");
+    }
+
+    // solo actualizamos isDeleted
+    const deletePayload = {
+        isDeleted: true,
+    }
+
+    const deletedTask = await taskRepository.updateTask(userId, id, deletePayload);
+
+    return deletedTask;
+
 }

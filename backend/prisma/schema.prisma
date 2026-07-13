@@ -34,6 +34,7 @@ model Task {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt // Cambiado a @updatedAt para que maneje el cambio automático
   completedAt DateTime?
+  isDeleted Boolean @default(false)
   
   // Flags y datos de IA
   aiGenerated Boolean    @default(false) // Corregido 'bool' -> 'Boolean'
@@ -55,6 +56,7 @@ model SubTask {
   isCompleted Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt // Corregido el @default vacío
+  isDeleted Boolean @default(false)
 
   // Relacion con la Tarea Padre
   taskId      String
