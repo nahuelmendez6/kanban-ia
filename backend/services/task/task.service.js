@@ -44,3 +44,13 @@ export const deleteTask = async (userId, id) => {
     return deletedTask;
 
 }
+
+export const findByUserId = async (userId) => {
+    const tasks = await taskRepository.findByUserId(userId);
+    return tasks;
+}
+
+export const findByIdAndUserId = async (userId, id) => {
+    const task = await taskRepository.findByIdAndUserId(userId, id);
+    return task;
+}
