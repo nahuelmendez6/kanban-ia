@@ -1,13 +1,13 @@
 import { prisma } from '../config/prisma.js';
 
 // creacion de task
-export const createTask = async (data) => {
+export const createTask = async (userId, data) => {
     
     // Desectructuramos para separar las relaciones de los campos escalares
-    const { tags, subTaks, ...taskFields} = data;
+    const { tags, subTasks, ...taskFields} = data;
 
     // Preparamos el payload base
-    const createPayload = {...taskFields};
+    const createPayload = {...taskFields, userId: userId};
 
     // Si vienen etiquetas, aplicamos connectOrCreate
     if (tags && Array.isArray(tags) && tags.length > 0) {
@@ -23,8 +23,8 @@ export const createTask = async (data) => {
     }
 
     // Si vienen subtareas, las creamos anidadas
-    if (subtasks && Array.isArray(subTasks) && subTasks.length > 0) {
-        createPayload.subTaks = {
+    if (subTasks && Array.isArray(subTasks) && subTasks.length > 0) {
+        createPayload.subTasks = {
             create: subTasks.map(title => ({ title }))
         }
     }
@@ -34,7 +34,7 @@ export const createTask = async (data) => {
         data: createPayload,
         include: {
             tags: true,
-            subtasks: true,
+            subTasks: true,
         },
     });
 }
@@ -80,7 +80,11 @@ export const findByIdAndUserId = async (id, userId) => {
             id: id,
             userId: userId,
             isDeleted: false
-        }
+        },
+        include: {
+            tags: true,
+            subTasks: true,
+        },
     });
 }
 
@@ -90,6 +94,10 @@ export const findByUserId = async (userId) => {
         where: {
             userId: userId,
             isDeleted: false
-        }
+        },
+        include: {
+            tags: true,
+            subTasks: true,
+        },
     });
 }

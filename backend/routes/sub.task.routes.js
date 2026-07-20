@@ -26,7 +26,7 @@ router.get('/:taskId',
 
 router.get('/:id',
     authMiddleware.validateToken,
-    subTaskController.findSubTaskByIdAndUSerId
+    subTaskController.findSubTaskByIdAndUserId
 );
 
 export default router;

@@ -61,7 +61,7 @@ export const findByTaskId = async (req, res, next) => {
     }
 }
 
-export const findSubTaskByIdAndUSerId = async (req, res, next) => {
+export const findSubTaskByIdAndUserId = async (req, res, next) => {
     try {
         const userId = req.user.id_user;
         const { id } = req.params;

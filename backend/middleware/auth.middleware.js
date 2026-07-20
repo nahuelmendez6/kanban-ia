@@ -2,9 +2,9 @@ import jwt from 'jsonwebtoken';
 
 export const validateRegister = (req, res, next) => {
 
-    const {email, password, firstname } = req.body;
+    const {email, password } = req.body;
 
-    if (!email || !password || !firstname) {
+    if (!email || !password ) {
         return res.status(400).json({
             message: "Faltan campos obligatorios"
         });

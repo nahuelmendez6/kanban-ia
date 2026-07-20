@@ -1,12 +1,15 @@
 import * as taskService from '../services/task/task.service.js';
 
 export const createTask = async (req, res, next) => {
+
+    const userId = req.user.id_user;
+    
     try {
         // extraccion de body de request
         const data = req.body;
 
         // creacion de nuevo objeto tast
-        const newTask = await taskService.createTask(data);
+        const newTask = await taskService.createTask(userId, data);
 
         return res.status(201).json(newTask);
     } catch (error) {

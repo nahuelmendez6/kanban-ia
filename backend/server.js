@@ -19,6 +19,7 @@ import authRoutes from './routes/auth.routes.js';
 
 import taskRoutes from './routes/task.routes.js';
 
+import subTaskRoutes from './routes/sub.task.routes.js';
 
 // Instancia de express
 // la variable app representa a la api
@@ -55,7 +56,10 @@ app.get('/', (req, res) => {
 // Definicion de rutas
 app.use('/auth', authRoutes);
 
-app.unsubscribe('/tasks', taskRoutes);
+app.use('/tasks', taskRoutes);
+
+app.use('/subtasks', subTaskRoutes);
+
 
 
 // middleware de manejo de errores

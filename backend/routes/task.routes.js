@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as taskController from '../controller/taskController.js';
+import * as taskController from '../controllers/task.controller.js';
 import * as authMiddleware from '../middleware/auth.middleware.js';
 
 const router = Router();
