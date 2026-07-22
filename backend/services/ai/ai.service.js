@@ -1,70 +1,47 @@
 /**
- * El objetivo del servicio de ia es recibir texto plano y 
- * comunicarse con gemini
+ * Servicio de IA integrado con Groq Cloud (Gratuito y Ultrarrápido)
  */
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import Groq from "groq-sdk";
 
-// Incializamos el cliente
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+// Inicializamos el cliente de Groq con la clave de entorno
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-/**
- * Esquema del contrato de datos
- */
-const taskEnrichmentSchema = {
-    type: "OBJECT",
-    properties: {
-        priority: {
-            type: "STRING",
-            description: "Prioridad estimada de la tarea basada en su urgencia y contexto.",
-            enum: ["LOW", "MEDIUM", "HIGH"]
-        },
-    tags: {
-        type: "ARRAY",
-        description: "Etiquetas o categorías cortas en minúsculas relacionadas con la tarea (máximo 4).",
-        irems: {
-            type: "STRING"
-        }
-    },
-    subtasks: {
-        type: "ARRAY",
-        description: "Pasos técnicos o acciones concretas y secuenciales necesarias para completar la tarea principal.",
-        items: {
-            type: "STRING"
-        }
-    }
-    },
-    required: ["priority", "tags", "subtasks"]
-}
-
-
-export const enrichWithAI = async (tasktTitle) => {
-    // 1. Obtenemos el modelo rápido
-    const model = await genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    // 2. Redactamos las instrucciones del sistema y el contexto del prompt
+export const enrichWithAI = async (taskTitle) => {
+    // 1. Redactamos el prompt solicitando la respuesta estricta en JSON
     const prompt = `
         Actúa como un asistente de gestión de proyectos y productividad técnica avanzado.
         Analiza el siguiente título de tarea proporcionado por el usuario y determina su prioridad lógica, 
-        genera hasta 3 o 4 etiquetas de desarrollo o categorías asociadas, y desglósala en una lista 
+        genera hasta 3 o 4 etiquetas de desarrollo o categorías asociadas en minúsculas, y desglósala en una lista 
         de subtareas atómicas y claras para su ejecución.
 
         Título de la tarea: "${taskTitle}"
+
+        Debes responder ÚNICA Y EXCLUSIVAMENTE con un objeto JSON válido sin bloques markdown, utilizando exactamente este formato:
+        {
+          "priority": "LOW" | "MEDIUM" | "HIGH",
+          "tags": ["etiqueta1", "etiqueta2"],
+          "subtasks": ["subtarea 1", "subtarea 2"]
+        }
     `;
 
-    // 3. Ejecutamos la llamada pasando la configuracion estricta
-    const response = await model.generateContent({
-        contents: [{ role: 'user', parts: [{ text: prompt }]}],
-        generateConfig: {
-            responseMimeType: "application/json", // obliga a responder en formato JSON
-            responseSchema: taskEnrichmentSchema, // aplica elcontrato de datos
-            temperature: 0.2,                     // baja temperatura = respuestas deterministas y menos crativas
-        }
+    // 2. Realizamos la llamada al modelo ultrarrápido Llama 3.3 70B de Groq
+    const completion = await groq.chat.completions.create({
+        messages: [
+            {
+                role: "system",
+                content: "Eres un asistente técnico que responde únicamente en formato JSON estructurado."
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ],
+        model: "llama-3.3-70b-versatile",
+        response_format: { type: "json_object" },
+        temperature: 0.2,
     });
 
-    // 4. Gemini devuelve un string con formato JSON dentro del texto de la respuesta
-    const jsonText = response.response.text();
-
-    // 5. Convertimos ese string de texto a un objeto JS
+    // 3. Obtenemos el texto resultante y lo parseamos como JSON
+    const jsonText = completion.choices[0]?.message?.content || "{}";
     return JSON.parse(jsonText);
-
-}
+};

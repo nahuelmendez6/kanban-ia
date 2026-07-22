@@ -59,6 +59,13 @@ export const updateTask = async (userId, id, data) => {
             })
         };
     }
+
+    // Manejo de creacion de subtareas anidadas si vienen en data
+    if (subTasks && Array.isArray(subTasks) && subTasks.length > 0) {
+        updatePayload.subTasks = {
+            create: subTasks.map(title => ({ title }))
+        };
+    }
     
     return await prisma.task.update({
         where: {
@@ -68,7 +75,7 @@ export const updateTask = async (userId, id, data) => {
         data: updatePayload,
         include: {
             tags: true,
-            subtasks: true,
+            subTasks: true,
         }
     });
 };

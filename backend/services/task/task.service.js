@@ -5,13 +5,14 @@ import { enrichWithAI } from '../ai/ai.service.js';
 
 export const createTask = async (userId, data) => {
 
-    const { title, description, dueDate } = taskData;
+    const { title, description, dueDate } = data;
 
     // 1. PASO 1: Creacion base garantizada en DB
     // Guardamos la tarea con datos mínimos
     // la tarea queda registrada de forma segura
-    const initialTask = await taskRepository.createTask({
+    const initialTask = await taskRepository.createTask(
         userId,
+        {
         title,
         description,
         dueDate,
