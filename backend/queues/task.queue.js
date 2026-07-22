@@ -16,6 +16,7 @@ export const taskQueue = new Queue('task-enrichment', {
     connection: redisConnection
 });
 
+
 // Funcion para añadir trabajos
 /**
  * 
