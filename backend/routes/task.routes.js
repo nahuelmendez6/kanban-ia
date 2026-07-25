@@ -1,12 +1,15 @@
 import { Router } from 'express';
 import * as taskController from '../controllers/task.controller.js';
 import * as authMiddleware from '../middleware/auth.middleware.js';
+import { aiRateLimiter, globalRateLimiter } from '../middleware/rate.limit.middleware.js';
+
 
 const router = Router();
 
 router.post('/create',
     authMiddleware.validateToken,
-    taskController.createTask
+    aiRateLimiter,
+    taskController.createTask,
 );
 
 router.put('/update/:id',
@@ -23,6 +26,12 @@ router.get('/',
     authMiddleware.validateToken,
     taskController.findByUserId
 );
+
+router.get('/standup',
+    aiRateLimiter,
+    authMiddleware.validateToken,
+    taskController.getStandup
+)
 
 router.get('/:id',
     authMiddleware.validateToken,

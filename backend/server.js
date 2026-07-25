@@ -12,7 +12,7 @@ import express from 'express';
 import { PrismaClient } from '@prisma/client';
 
 import {errorHandler} from './middleware/error.middleware.js';
-
+import { globalRateLimiter } from './middleware/rate.limit.middleware.js';
 
 // Importacion de rutas
 import authRoutes from './routes/auth.routes.js';
@@ -31,6 +31,9 @@ const prisma = new PrismaClient();
 // Middleware
 // se utiliza para transformar a un objeto JS todo JSON que reciba la api
 app.use(express.json());
+
+// rate limiter global
+app.use(globalRateLimiter);
 
 
 // Primera ruta
