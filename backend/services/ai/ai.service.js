@@ -45,3 +45,38 @@ export const enrichWithAI = async (taskTitle) => {
     const jsonText = completion.choices[0]?.message?.content || "{}";
     return JSON.parse(jsonText);
 };
+
+export const generateStandupReport = async (formattedTasksText) => {
+    const prompt = `
+        A continuación tienes el historial de tareas e interacciones de las últimas 24 horas:
+        ${formattedTasksText}
+
+        Instrucciones de formato:
+        1. Divide el reporte en tres secciones principales:
+        - 🚀 **Completado recientemente:** Tareas con estado COMPLETED o avances importantes.
+        - 🛠️ **En progreso / Próximos pasos:** Tareas en estado IN_PROGRESS o TODO en las que se trabajó.
+        - ⚠️ **Bloqueos o Atención Requerida:** Tareas con prioridad HIGH que siguen pendientes o sin terminar.
+        2. Sé conciso y profesional en la redacción de cada punto.
+        3. Si una sección no tiene tareas asociadas, no la omitas; escribe un comentario breve y positivo (ej: "Sin bloqueos reportados").
+        `;
+
+    // Realizamos la llamada a Llama 3.3 70B en Groq
+    const completion = await groq.chat.completions.create({
+        messages: [
+            {
+                role: "system",
+                content: "Eres un desarrollador de software profesional y redactor técnico. Generas reportes de standup diario claros, concisos y estructurados únicamente en formato Markdown."
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ],
+        model: "llama-3.3-70b-versatile",
+        response_format: { type: "markdown" },
+        temperature: 0.2,
+    });
+
+    // Retornamos directamente el texto generado en Markdown
+    return completion.choices[0]?.message?.content || "No se pudo generar el reporte de standup.";
+}

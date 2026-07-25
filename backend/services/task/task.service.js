@@ -2,7 +2,8 @@ import * as taskRepository from '../../repositories/task.repository.js';
 
 import { enrichWithAI } from '../ai/ai.service.js';
 import { addEnrichmentJob } from '../queues/task.queue.js';
-
+import { redisConnection } from '../../config/redis.js';
+import * as aiService from '../ai/ai.service.js';
 
 // export const createTask = async (userId, data) => {
 
@@ -108,6 +109,54 @@ export const deleteTask = async (userId, id) => {
     return deletedTask;
 
 }
+
+export const getDailyStandup = async (userId, forceRefresh = false) => {
+    const cacheKey = `standup:${userId}`;
+
+    // PASO 1: Verificar si el reporte existe en cache
+    if (!forceRefresh) {
+        const cachedReport = await redisConnection.get(cacheKey);
+
+        if (cachedReport) {
+            console.log(`⚡ [Cache HIT] Standup devuelto desde Redis para usuario ${userId}`);
+            return {
+                report: cachedReport,
+                cached: true
+            };
+        }
+    }
+    console.log(`[Cache MISS] Generando nuevo Standup con Gemini para usuario ${userId}...`);
+    // PASO 2: Obtener tareas de la últimas 24 horas desde la DB
+    const  tasks = await taskRepository.getTasksForStandup(userId);
+
+    if (tasks.length === 0) {
+        return {
+            report: "No registraste actividad en las últimas 24 horas. ¡Es un buen momento para crear una nueva tarea!",
+            cached: false
+        };
+    }
+
+    // PASO 3: Empaquetar el listado para el prompt de la IA
+    const formattedTasksText = tasks.map(t => {
+        const subtasksInfo = t.subTasks && t.subTasks.length > 0
+            ? ` (Subtareas: ${t.subTasks.map(st => `${st.title} [${st.completed ? 'Hecho' : 'Pendiente'}]`).join(', ')})`
+            : '';
+        return `- Tarea: "${t.title}" | Estado: ${t.status} | Prioridad: ${t.priority}${subtasksInfo}`;
+    }).join('\n');
+
+    // PASO 4: Generar el reporte con IA
+    const reportMarkdown = await aiService.generateStandupReport(formattedTasksText);
+
+    // PASO 5: Guardar en Redis con TTL de 1 hora (3600)
+    await redisConnection.set(cacheKey, reportMarkdown, 'EX', 3600);
+
+    return {
+        report: reportMarkdown,
+        cached: false
+    };
+}
+
+
 
 export const findByUserId = async (userId) => {
     const tasks = await taskRepository.findByUserId(userId);
