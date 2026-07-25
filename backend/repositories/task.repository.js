@@ -108,3 +108,35 @@ export const findByUserId = async (userId) => {
         },
     });
 }
+
+export const getTasksForStandup = async (userId) => {
+    // Calculamos el timestap exacto de hace 24 horas
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    return await prisma.task.findMany({
+        where: {
+            userId: userId,
+            isDeleted: false,
+            updatedAt: {
+                gte: twentyFourHoursAgo
+            }
+        },
+        include: {
+            subTasks: {
+                select: {
+                    id: true,
+                    title: true,
+                    completed: true
+                }
+            },
+            tags: {
+                select: {
+                    name: true
+                }
+            }
+        },
+        orderBy: {
+            updatedAt: 'desc'
+        }
+    })
+}

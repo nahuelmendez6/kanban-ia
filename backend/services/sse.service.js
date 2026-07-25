@@ -1,3 +1,11 @@
+/**
+ * Este archivo implementa un servicio de Server-Sent Events
+ * Su funcion es mantener conexiones HTTP abiertas con los clientes
+ * para poder enviarles eventos en tiempo real desde el servidor
+ * 
+ * El frontend no necesia preguntar continuamente si la tarea ya fue
+ * enriquecida; el servidor le avisa cuando termina
+ */
 // Map para almacenar userId -> Set<Response> (soporta múltiples pestalas por usuario)
 
 const clients = new Map();
@@ -9,9 +17,9 @@ export const subscribeUser = (req, res) => {
     const userId = req.user.id_user; // Viene inyectado por validateToken
 
     // 1. Configuración de encabezados Estándar para SSE
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('Content-Type', 'text/event-stream'); // indica al navegadro que se enviara un flujo continuo de eventos
+    res.setHeader('Cache-Control', 'no-cache'); // evita que algun proxy o el navegador almacene los eventos
+    res.setHeader('Connection', 'keep-alive'); // la conexion no debe cerrarse despues de la primera respuesta
     // Desactiva el buffering si se usa un proxy inverso como NGINX
     res.setHeader('X-Accel-Buffering', 'no');
 
