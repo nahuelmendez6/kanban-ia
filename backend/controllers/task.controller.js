@@ -86,3 +86,16 @@ export const findByIdAndUserId = async (req, res, next) => {
         next(error);
     }
 }
+
+export const getStandup = async (req, res, next) => {
+    try {
+        const userId = req.user.id_user;
+        const forcedRefresh = req.query.refresh === 'true'; // permite ?refresh=true
+
+        const standup = await taskService.getDailyStandup(userId, forcedRefresh);
+
+        return res.status(200).json(standup);
+    } catch (error) {
+        next(error);
+    }
+}
